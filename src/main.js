@@ -3156,11 +3156,10 @@ async function loadStyles() {
     loadResolution();
     // loadWhiteBalanceSettings();
 
-    // Initialize CAMERA_PRESETS from presets.json
+    // Initialize CAMERA_PRESETS from presets.json plus the user's stored
+    // edits, deletions and self-made presets in IndexedDB
     try {
-      const allFactoryPresets = await presetImporter.loadPresetsFromFile();
-      CAMERA_PRESETS = [...allFactoryPresets];
-      totalFactoryPresetCount = allFactoryPresets.length;
+      CAMERA_PRESETS = await mergePresetsWithStorage();
     } catch (e) {
       console.log('Could not load presets:', e);
       CAMERA_PRESETS = [];
@@ -7538,6 +7537,77 @@ function clearAllHistory() {
   saveSelectionHistory();
 }
 
+function showStyleEditor(title = 'Add New Style') {
+  const editor = document.getElementById('style-editor');
+  document.getElementById('editor-title').textContent = title;
+  editor.style.display = 'flex';
+
+  // Focus the scrollable body to enable R1 scroll wheel
+  setTimeout(() => {
+    const editorBody = document.querySelector('.style-editor-body');
+    if (editorBody) {
+      editorBody.focus();
+    }
+  }, 100);
+}
+
+function hideStyleEditor() {
+  document.getElementById('style-editor').style.display = 'none';
+  document.getElementById('style-name').value = '';
+  document.getElementById('style-message').value = '';
+  const categoryInput = document.getElementById('style-category');
+  if (categoryInput) {
+    categoryInput.value = '';
+  }
+  document.getElementById('delete-style').style.display = 'none';
+  const savedEditingStyleIndex = editingStyleIndex;
+  editingStyleIndex = -1;
+
+  // If we came from the gallery viewer, return there instead of menu
+  if (returnToGalleryFromViewerEdit) {
+    returnToGalleryFromViewerEdit = false;
+    // Remember which preset was loaded before we open the viewer (openImageViewer blanks the field)
+    const presetToRestore = window.viewerLoadedPreset;
+    openImageViewer(currentViewerImageIndex);
+    let presetToShow = null;
+    if (presetToRestore) {
+      // Editing existing — find by name first, fall back to saved index
+      let updatedPreset = CAMERA_PRESETS.find(p => p.name === presetToRestore.name);
+      if (!updatedPreset && savedEditingStyleIndex >= 0 && CAMERA_PRESETS[savedEditingStyleIndex]) {
+        updatedPreset = CAMERA_PRESETS[savedEditingStyleIndex];
+      }
+      presetToShow = updatedPreset || presetToRestore;
+    } else if (savedEditingStyleIndex >= 0 && CAMERA_PRESETS[savedEditingStyleIndex]) {
+      presetToShow = CAMERA_PRESETS[savedEditingStyleIndex];
+    } else {
+      // Brand new preset saved from the style editor
+      presetToShow = CAMERA_PRESETS[CAMERA_PRESETS.length - 1] || null;
+    }
+    if (presetToShow) {
+      window.viewerLoadedPreset = presetToShow;
+      let fullText = presetToShow.message || '';
+      if (presetToShow.randomizeOptions) {
+        if (presetToShow.optionGroups && presetToShow.optionGroups.length > 0) {
+          presetToShow.optionGroups.forEach(group => {
+            fullText += '\n\n' + group.title + ':\n';
+            group.options.forEach((opt, i) => { fullText += '  ' + i + ': ' + opt.text + '\n'; });
+          });
+        } else if (presetToShow.options && presetToShow.options.length > 0) {
+          fullText += '\n\nOPTIONS:\n';
+          presetToShow.options.forEach((opt, i) => { fullText += '  ' + i + ': ' + opt.text + '\n'; });
+        }
+      }
+      if (presetToShow.additionalInstructions && presetToShow.additionalInstructions.trim()) {
+        fullText += '\n\n' + presetToShow.additionalInstructions;
+      }
+      const promptInput = document.getElementById('viewer-prompt');
+      if (promptInput) promptInput.value = fullText;
+      const presetHeader = document.getElementById('viewer-preset-header');
+      if (presetHeader) presetHeader.textContent = presetToShow.name;
+    }
+  }
+}
+
 function editStyle(index) {
   editingStyleIndex = index;
   const preset = CAMERA_PRESETS[index];
@@ -10000,36 +10070,6 @@ const result = await presetImporter.import();
     closePresetSelectorBtn.addEventListener('click', hidePresetSelector);
   }
   
-  if (presetFilter) {
-    presetFilter.addEventListener('input', (e) => {
-      populatePresetList();
-    });
-    
-    // Hide footer and controls when user starts typing (keyboard appears)
-    presetFilter.addEventListener('focus', () => {
-      // Hide category footer
-      
-      // Hide multi-preset controls if they exist
-      const multiControls = document.getElementById('multi-preset-controls');
-      if (multiControls) {
-        multiControls.style.display = 'none';
-      }
-    });
-    
-    // Show them back when user is done typing (keyboard dismissed)
-    presetFilter.addEventListener('blur', () => {
-          // Only restore multi-preset controls if we're in multi-preset mode
-      if (isMultiPresetMode) {
-        const multiControls = document.getElementById('multi-preset-controls');
-        if (multiControls) {
-          multiControls.style.display = 'flex';
-        }
-      }
-      
-      // Category footer will be restored by updatePresetSelection when needed
-    });
-  }
-  
   const presetSelectorJumpUp = document.getElementById('preset-selector-jump-up');
   if (presetSelectorJumpUp) {
     let psUpTapTimer = null;
@@ -10089,21 +10129,6 @@ const result = await presetImporter.import();
   if (magicBtn) {
     magicBtn.addEventListener('click', submitMagicTransform);
   }
-  
-  const batchModeToggle = document.getElementById('batch-mode-toggle');
-  if (batchModeToggle) {
-    batchModeToggle.addEventListener('click', toggleBatchMode);
-  }
-
-  const batchNewFolder = document.getElementById('batch-new-folder');
-  if (batchNewFolder) {
-    batchNewFolder.addEventListener('click', createNewFolder);
-  }
-
-  const batchSelectAll = document.getElementById('batch-select-all');
-  if (batchSelectAll) {
-    batchSelectAll.addEventListener('click', selectAllBatchImages);
-  }
 
   const closeMoveToFolder = document.getElementById('close-move-to-folder');
   if (closeMoveToFolder) {
@@ -10111,34 +10136,6 @@ const result = await presetImporter.import();
       document.getElementById('move-to-folder-modal').style.display = 'none';
     });
   }
-
-  const batchDeselectAll = document.getElementById('batch-deselect-all');
-  if (batchDeselectAll) {
-    batchDeselectAll.addEventListener('click', deselectAllBatchImages);
-  }
-
-  const batchCancel = document.getElementById('batch-cancel');
-  if (batchCancel) {
-    batchCancel.addEventListener('click', toggleBatchMode);
-  }
-
-  const batchApplyPreset = document.getElementById('batch-apply-preset');
-  if (batchApplyPreset) {
-    batchApplyPreset.addEventListener('click', applyPresetToBatch);
-  }
-
-  const batchCombine = document.getElementById('batch-combine');
-  if (batchCombine) {
-    batchCombine.addEventListener('click', combineTwoImages);
-  }
-
-  const batchDelete = document.getElementById('batch-delete');
-  if (batchDelete) {
-    batchDelete.addEventListener('click', batchDeleteImages);
-  }
-
-  // Load folder structure
-  loadFolders();
 
   // Initialize IndexedDB and load gallery
   initDB().then(async () => {
