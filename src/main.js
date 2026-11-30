@@ -1843,7 +1843,8 @@ async function submitMagicTransform() {
     
     // Show which preset was randomly selected
     alert(`Using random preset: ${presetName}`);
-  
+  }
+
   // If manual options mode is OFF, check if user made inline selections in the viewer
   if (matchedPreset && matchedPreset.randomizeOptions) {
     const inlineSelection = collectViewerSelectedOptions(matchedPreset);
@@ -2698,9 +2699,9 @@ function openMultiPresetSelector(imageId) {
       <button id="multi-preset-cancel" class="batch-control-button" style="height: 8vw; min-height: 32px;">Cancel</button>
     `;
     
-    const filterRow = presetFilter.closest('.filter-row') || presetFilter.parentNode;
+    // Controls sit between the selector header and the preset list
     const presetList = document.getElementById('preset-list');
-    filterRow.parentNode.insertBefore(multiControls, filterRow);
+    presetList.parentNode.insertBefore(multiControls, presetList);
   }
   multiControls.style.display = 'flex';
   
@@ -2766,9 +2767,9 @@ function openCameraMultiPresetSelector() {
       <button id="multi-preset-apply" class="batch-control-button" style="background: #4CAF50; color: white; height: 8vw; min-height: 32px;">Apply Selected</button>
       <button id="multi-preset-cancel" class="batch-control-button" style="height: 8vw; min-height: 32px;">Cancel</button>
     `;
-    const filterRow = presetFilter.closest('.filter-row') || presetFilter.parentNode;
+    // Controls sit between the selector header and the preset list
     const presetList = document.getElementById('preset-list');
-    filterRow.parentNode.insertBefore(multiControls, filterRow);
+    presetList.parentNode.insertBefore(multiControls, presetList);
   }
   multiControls.style.display = 'flex';
 
@@ -2820,9 +2821,8 @@ function applyCameraMultiPresets() {
   const btn = document.getElementById('camera-multi-preset-toggle');
   if (btn) btn.classList.add('camera-multi-active');
 
-    saveCameraMultiPresets();
-    notifyPresetChange();
-  }
+  saveCameraMultiPresets();
+  notifyPresetChange();
 }
 
 function cancelMultiPresetMode() {
@@ -4762,9 +4762,35 @@ function loadNoMagicMode() {
 // Combines multiple presets into ONE merged prompt sent as a single AI request.
 // 
 
+// Build the text for one random pick per option group (or one option)
+function buildRandomOptionsText(preset) {
+  const seed = Date.now();
+  let text = 'SELECTED OPTIONS (Random):\n';
+
+  // Multi-selection preset
+  if (preset.optionGroups && preset.optionGroups.length > 0) {
+    preset.optionGroups.forEach((group, index) => {
+      const activeOptions = group.options.filter(o => o.enabled !== false);
+      const pool = activeOptions.length > 0 ? activeOptions : group.options;
+      const selectedIndex = (seed + index * 13) % pool.length;
+      const selectedOption = pool[selectedIndex];
+      text += `• ${group.title}: ${selectedOption.text}\n`;
+    });
+  }
+  // Single selection preset
+  else if (preset.options && preset.options.length > 0) {
+    const activeOptions = preset.options.filter(o => o.enabled !== false);
+    const pool = activeOptions.length > 0 ? activeOptions : preset.options;
+    const selectedIndex = seed % pool.length;
+    const selectedOption = pool[selectedIndex];
+    text += `• ${selectedOption.text}`;
+  }
+
+  return text;
+}
+
 // Build the combined layered prompt from an ordered array of presets.
 // layerPresets[0] = PRIMARY, layerPresets[1..n] = additional layers.
-
 function buildCombinedLayerPrompt(layerPresets) {
   if (!layerPresets || layerPresets.length === 0) return '';
 
@@ -4915,8 +4941,9 @@ function openCameraLayerPresetSelector() {
       <button id="layer-preset-apply"  class="batch-control-button" style="background:#9c27b0;color:#fff;">Apply Selected</button>
       <button id="layer-preset-cancel" class="batch-control-button">Cancel</button>
     `;
-    const filterRow    = presetFilter.closest('.filter-row') || presetFilter.parentNode;
-    filterRow.parentNode.insertBefore(layerControls, filterRow);
+    // Controls sit between the selector header and the preset list
+    const presetList = document.getElementById('preset-list');
+    presetList.parentNode.insertBefore(layerControls, presetList);
   }
   layerControls.style.display = 'flex';
 
@@ -5022,8 +5049,9 @@ function openGalleryLayerPresetSelector(imageId) {
       <button id="layer-preset-apply"  class="batch-control-button" style="background:#9c27b0;color:#fff;">Apply Selected</button>
       <button id="layer-preset-cancel" class="batch-control-button">Cancel</button>
     `;
-    const filterRow    = presetFilter.closest('.filter-row') || presetFilter.parentNode;
-    filterRow.parentNode.insertBefore(layerControls, filterRow);
+    // Controls sit between the selector header and the preset list
+    const presetList = document.getElementById('preset-list');
+    presetList.parentNode.insertBefore(layerControls, presetList);
   }
   layerControls.style.display = 'flex';
 
@@ -8014,6 +8042,28 @@ function playCameraShutterSound() {
   }
 }
 
+// Read text aloud: through the R1 when running on device, else the browser
+function tourSpeak(text) {
+  if (typeof PluginMessageHandler !== 'undefined') {
+    PluginMessageHandler.postMessage(JSON.stringify({
+      message: text,
+      wantsR1Response: true
+    }));
+  } else if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9;
+    utterance.pitch = 1.0;
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+function tourStopSpeaking() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+}
+
 // Initialize on load
 window.addEventListener('load', () => {
   loadStyles();
@@ -10129,6 +10179,21 @@ const result = await presetImporter.import();
   if (magicBtn) {
     magicBtn.addEventListener('click', submitMagicTransform);
   }
+  
+  const batchModeToggle = document.getElementById('batch-mode-toggle');
+  if (batchModeToggle) {
+    batchModeToggle.addEventListener('click', toggleBatchMode);
+  }
+
+  const batchNewFolder = document.getElementById('batch-new-folder');
+  if (batchNewFolder) {
+    batchNewFolder.addEventListener('click', createNewFolder);
+  }
+
+  const batchSelectAll = document.getElementById('batch-select-all');
+  if (batchSelectAll) {
+    batchSelectAll.addEventListener('click', selectAllBatchImages);
+  }
 
   const closeMoveToFolder = document.getElementById('close-move-to-folder');
   if (closeMoveToFolder) {
@@ -10136,6 +10201,34 @@ const result = await presetImporter.import();
       document.getElementById('move-to-folder-modal').style.display = 'none';
     });
   }
+
+  const batchDeselectAll = document.getElementById('batch-deselect-all');
+  if (batchDeselectAll) {
+    batchDeselectAll.addEventListener('click', deselectAllBatchImages);
+  }
+
+  const batchCancel = document.getElementById('batch-cancel');
+  if (batchCancel) {
+    batchCancel.addEventListener('click', toggleBatchMode);
+  }
+
+  const batchApplyPreset = document.getElementById('batch-apply-preset');
+  if (batchApplyPreset) {
+    batchApplyPreset.addEventListener('click', applyPresetToBatch);
+  }
+
+  const batchCombine = document.getElementById('batch-combine');
+  if (batchCombine) {
+    batchCombine.addEventListener('click', combineTwoImages);
+  }
+
+  const batchDelete = document.getElementById('batch-delete');
+  if (batchDelete) {
+    batchDelete.addEventListener('click', batchDeleteImages);
+  }
+
+  // Load folder structure
+  loadFolders();
 
   // Initialize IndexedDB and load gallery
   initDB().then(async () => {
