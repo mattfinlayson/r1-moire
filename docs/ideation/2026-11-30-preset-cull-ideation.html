@@ -1,0 +1,373 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ideation: Preset library cull</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--mut:#5d5d63;--card:#fff;--line:#e4e1da;--acc:#7a3cff;--tint:#f1ecff}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf0;--mut:#a5a5ad;--card:#1f1f25;--line:#33333b;--acc:#b597ff;--tint:#2a2340}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 80px} .prose{max-width:72ch}
+h1{font-size:2rem;margin:.2em 0} h2{font-size:1.4rem;margin-top:2.4em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3.grp{font-size:1.1rem;margin:2em 0 .2em;color:var(--acc)} .gdesc{color:var(--mut);margin:0 0 1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 .5em;font-size:1rem} dl{margin:0;font-size:.88rem} dt{font-weight:600;color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;margin-top:.5em} dd{margin:0}
+.jump{columns:3 220px;font-size:.85rem} .jump a{display:block;color:var(--acc);text-decoration:none}
+.callout{background:var(--tint);border-radius:10px;padding:14px 18px;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem} td{border-top:1px solid var(--line);padding:8px;vertical-align:top} td:first-child{white-space:nowrap;font-weight:600}
+footer{margin-top:60px;color:var(--mut);font-size:.8rem} code{font-size:.85em}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0} .stat div b{display:block;font-size:1.8rem}
+</style></head><body><main>
+<header><p style="color:var(--mut);margin:0">Ideation · <time datetime="2026-11-30">2026-11-30</time></p>
+<h1>Ideation: Preset library cull</h1><p class="prose"><strong>Focus:</strong> “we have WAAAAAY too many prompts, can you cut it down to the very best ones?”</p>
+<div class="stat"><div><b>1,069</b>presets shipped today</div><div><b>56</b>survivors</div><div><b>~95%</b>cut</div></div></header>
+<details><summary>Document metadata</summary><dl><dt>date</dt><dd>2026-11-30</dd><dt>topic</dt><dd>preset-cull</dd><dt>mode</dt><dd>repo-grounded</dd></dl></details>
+<section id="grounding-context"><h2>Grounding Context</h2><div class="prose">
+<p><strong>Codebase Context.</strong> The app fetches <code>./presets.json</code>, which Vite serves from <code>public/presets.json</code> (1,069 presets). The root <code>presets.json</code> has 1,059 entries and is <em>not</em> what ships.</p>
+<div class="callout"><strong>Found along the way:</strong> commit <code>89a0098</code> removed copyright-risk presets from the root <code>presets.json</code> only. <code>public/presets.json</code> still ships VAN GOGH, ANDY WARHOL, AMERICAN GOTHIC, POLLOCK, REMBRANDT, JOHANNES VERMEER, IMPRESSIONISM, SECOND TO LAST SUPPER, 21st DOCTOR and #NOFILTER. That contradicts <code>docs/solutions/conventions/</code> (AI Preset Content Policy) and brainstorm requirement R2 (no #NOFILTER).</div>
+<p>The picker shows 3 random presets on a tiny screen, and the scroll wheel reshuffles them (camera UX brainstorm R7–R9). A good preset has to work on whatever the R1 is pointed at, and the user has to get it from the name alone. Content policy: no named artists, no franchises or brands, nothing illegal, no rabbits (R11).</p>
+<p><strong>Method.</strong> Six critics each scored about 180 presets on payoff, robustness, legibility, distinctness and prompt quality, applying policy hard-rejects. That produced 84 shortlisted. A final pass kept the best preset in each style family and spread the survivors across families.</p></div></section>
+<section id="topic-axes"><h2>Topic Axes</h2><p class="prose">Style families: food &amp; edible · toys &amp; collectibles · material swaps &amp; sculpture · miniature &amp; scale · light &amp; glow · photo &amp; art looks · scenes &amp; gags</p></section>
+<section id="ranked-ideas"><h2>Ranked Ideas</h2>
+<p class="prose">Ranked within each family; families are ordered by how well they hold up on an arbitrary snapshot.</p>
+<nav class="jump"><a href="#i1">1. IS IT CAKE?</a><a href="#i2">2. LATTE ART</a><a href="#i3">3. CANDY</a><a href="#i4">4. COOKIE</a><a href="#i5">5. COLLECTIBLE TOY</a><a href="#i6">6. 3D PIN ART TOY</a><a href="#i7">7. INFLATABLE POOL TOY</a><a href="#i8">8. GARDEN GNOME</a><a href="#i9">9. RUBBER DUCKIE</a><a href="#i10">10. HOLOGRAPHIC TRADING CARD</a><a href="#i11">11. 3D PRINT</a><a href="#i12">12. CLAYMATION</a><a href="#i13">13. ORIGA-ME</a><a href="#i14">14. POP-UP BOOK</a><a href="#i15">15. BALLOON</a><a href="#i16">16. CLOUD NINE</a><a href="#i17">17. FLOWERY</a><a href="#i18">18. ICE SCULPTURE</a><a href="#i19">19. STATUE</a><a href="#i20">20. SAND SCULPTURE</a><a href="#i21">21. TOPIARY</a><a href="#i22">22. STRING ART</a><a href="#i23">23. TINY BUBBLES</a><a href="#i24">24. TINY SELVES</a><a href="#i25">25. LIQUID METAL</a><a href="#i26">26. GLASS</a><a href="#i27">27. STAINED GLASS</a><a href="#i28">28. KINTSUKUROI</a><a href="#i29">29. FERROFLUID SCULPTURE</a><a href="#i30">30. MINIATURE SET</a><a href="#i31">31. TINY WORLD</a><a href="#i32">32. SNOW GLOBE</a><a href="#i33">33. FORCED PERSPECTIVE</a><a href="#i34">34. NEON SIGN</a><a href="#i35">35. CONSTELLATION</a><a href="#i36">36. LIGHT PAINTING</a><a href="#i37">37. BIOLUMINESCENT</a><a href="#i38">38. POLAROID</a><a href="#i39">39. CYANOTYPE</a><a href="#i40">40. FILM NOIR</a><a href="#i41">41. PIXEL ART</a><a href="#i42">42. OIL IMPASTO</a><a href="#i43">43. SEASONS TRANSFORMATION</a><a href="#i44">44. MUSEUM EXHIBIT</a><a href="#i45">45. PHOTO BOOTH STRIP</a><a href="#i46">46. WANTED POSTER</a><a href="#i47">47. BOSS BATTLE</a><a href="#i48">48. ALIEN ABDUCTION</a><a href="#i49">49. SPACE</a><a href="#i50">50. CONSCIENCE</a><a href="#i51">51. 80s PROM DATE</a><a href="#i52">52. FUNHOUSE MIRROR</a><a href="#i53">53. TAROT CARD</a><a href="#i54">54. DOOR TO ANOTHER REALM</a><a href="#i55">55. SIDEWALK CHALK ILLUSION</a><a href="#i56">56. ANTIQUES</a></nav>
+<h3 class="grp">Food &amp; edible</h3><p class="gdesc">Remakes the subject in something edible. The library's most shareable family.</p><div class="grid"><article id="i1" class="card"><h4>1. IS IT CAKE?</h4>
+<dl><dt>Description</dt><dd>Subject becomes a hyper-realistic cake; instantly legible, works on people, pets and objects, very shareable.</dd>
+<dt>Axis</dt><dd>Food &amp; edible</dd>
+<dt>Basis</dt><dd>direct: preset “IS IT CAKE?” in <code>public/presets.json</code>; the critic scored it 9/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>95%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i2" class="card"><h4>2. LATTE ART</h4>
+<dl><dt>Description</dt><dd>Subject exists only as foam art on an espresso; charming, distinctive and shareable.</dd>
+<dt>Axis</dt><dd>Food &amp; edible</dd>
+<dt>Basis</dt><dd>direct: preset “LATTE ART” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i3" class="card"><h4>3. CANDY</h4>
+<dl><dt>Description</dt><dd>Entire scene rebuilt from candy; whole-scene material swap that is robust and delightful.</dd>
+<dt>Axis</dt><dd>Food &amp; edible</dd>
+<dt>Basis</dt><dd>direct: preset “CANDY” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i4" class="card"><h4>4. COOKIE</h4>
+<dl><dt>Description</dt><dd>Subject decorated as an iced cookie on a baking sheet; fun, legible, works on any subject.</dd>
+<dt>Axis</dt><dd>Food &amp; edible</dd>
+<dt>Basis</dt><dd>direct: preset “COOKIE” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Toys &amp; collectibles</h3><p class="gdesc">Turns the subject into an object people own and display.</p><div class="grid"><article id="i5" class="card"><h4>5. COLLECTIBLE TOY</h4>
+<dl><dt>Description</dt><dd>Subject becomes a boxed toy in blister packaging adapted to type; very shareable on people, pets, objects.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “COLLECTIBLE TOY” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Needs a one-word edit: the prompt says “Barbie-style doll package”. Change it to “fashion-doll package” to comply with the IP policy.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i6" class="card"><h4>6. 3D PIN ART TOY</h4>
+<dl><dt>Description</dt><dd>Pin-board impression toy rendering of any subject; tactile, instantly legible, works on faces, pets and objects.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “3D PIN ART TOY” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i7" class="card"><h4>7. INFLATABLE POOL TOY</h4>
+<dl><dt>Description</dt><dd>Whole subject rendered as glossy inflated vinyl; funny, robust and clear at a glance.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “INFLATABLE POOL TOY” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i8" class="card"><h4>8. GARDEN GNOME</h4>
+<dl><dt>Description</dt><dd>Subject as a lawn gnome; funny, face-preserving, easy to read.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “GARDEN GNOME” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i9" class="card"><h4>9. RUBBER DUCKIE</h4>
+<dl><dt>Description</dt><dd>Subject turned into a glossy yellow bath duck; instant humor and a clear concept.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “RUBBER DUCKIE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i10" class="card"><h4>10. HOLOGRAPHIC TRADING CARD</h4>
+<dl><dt>Description</dt><dd>Foil trading card with shifting reflections; collectible feel and very shareable.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “HOLOGRAPHIC TRADING CARD” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>The card text can render garbled.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i11" class="card"><h4>11. 3D PRINT</h4>
+<dl><dt>Description</dt><dd>Subject shown mid-print on a consumer 3D printer; clear visual hook and works on anything.</dd>
+<dt>Axis</dt><dd>Toys &amp; collectibles</dd>
+<dt>Basis</dt><dd>direct: preset “3D PRINT” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Material swaps &amp; sculpture</h3><p class="gdesc">Rebuilds the subject in a new material. Works on any snapshot, which is the core of a roulette camera.</p><div class="grid"><article id="i12" class="card"><h4>12. CLAYMATION</h4>
+<dl><dt>Description</dt><dd>Whole scene sculpted from clay with fingerprints; instantly legible, works on any subject, best claymation rep.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “CLAYMATION” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i13" class="card"><h4>13. ORIGA-ME</h4>
+<dl><dt>Description</dt><dd>Whole scene folded from paper; best-written paper-craft representative with clear subject handling.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “ORIGA-ME” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i14" class="card"><h4>14. POP-UP BOOK</h4>
+<dl><dt>Description</dt><dd>Whole scene becomes layered folded-paper pop-up; instantly legible and delightful for any subject.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “POP-UP BOOK” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i15" class="card"><h4>15. BALLOON</h4>
+<dl><dt>Description</dt><dd>Everything made of balloons; instantly readable, shareable, subject-agnostic.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “BALLOON” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i16" class="card"><h4>16. CLOUD NINE</h4>
+<dl><dt>Description</dt><dd>Subject rebuilt entirely from clouds; striking, subject-agnostic, clear name.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “CLOUD NINE” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i17" class="card"><h4>17. FLOWERY</h4>
+<dl><dt>Description</dt><dd>Subject sculpted entirely from fresh flowers; gorgeous, subject-agnostic.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “FLOWERY” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i18" class="card"><h4>18. ICE SCULPTURE</h4>
+<dl><dt>Description</dt><dd>Subject carved in clear ice with sparkle and refraction; strong visual payoff on any subject.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “ICE SCULPTURE” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i19" class="card"><h4>19. STATUE</h4>
+<dl><dt>Description</dt><dd>Aged bronze monument; short, clear, works on any subject.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “STATUE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i20" class="card"><h4>20. SAND SCULPTURE</h4>
+<dl><dt>Description</dt><dd>Subject sculpted from sand on a beach; clear material transform that suits any subject.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “SAND SCULPTURE” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i21" class="card"><h4>21. TOPIARY</h4>
+<dl><dt>Description</dt><dd>Subject trimmed from living hedges and foliage; a robust and charming material swap.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “TOPIARY” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i22" class="card"><h4>22. STRING ART</h4>
+<dl><dt>Description</dt><dd>Portrait rebuilt from taut colored thread on nails; striking, tactile, clearly specified material rules.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “STRING ART” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i23" class="card"><h4>23. TINY BUBBLES</h4>
+<dl><dt>Description</dt><dd>Subject reconstructed as a soap-bubble sculpture; iridescent and highly shareable.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “TINY BUBBLES” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i24" class="card"><h4>24. TINY SELVES</h4>
+<dl><dt>Description</dt><dd>Face and body composed from hundreds of tiny copies of the subject; a memorable, unique mosaic effect.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “TINY SELVES” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Mosaic of hundreds of tiny copies: hard for the model, results may vary.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i25" class="card"><h4>25. LIQUID METAL</h4>
+<dl><dt>Description</dt><dd>Everything becomes flowing chrome; dramatic and works on any scene.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “LIQUID METAL” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i26" class="card"><h4>26. GLASS</h4>
+<dl><dt>Description</dt><dd>Everything turned to transparent glass with caustics; striking and robust.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “GLASS” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i27" class="card"><h4>27. STAINED GLASS</h4>
+<dl><dt>Description</dt><dd>Bold leaded translucent glass with glowing light; works on anything and reads at a glance.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “STAINED GLASS” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i28" class="card"><h4>28. KINTSUKUROI</h4>
+<dl><dt>Description</dt><dd>Subject as a broken vessel repaired with gold; a beautiful, distinctive look.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “KINTSUKUROI” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i29" class="card"><h4>29. FERROFLUID SCULPTURE</h4>
+<dl><dt>Description</dt><dd>Whole scene built from spiked black magnetic liquid; unusual, high-impact, distinct from other material presets.</dd>
+<dt>Axis</dt><dd>Material swaps &amp; sculpture</dd>
+<dt>Basis</dt><dd>direct: preset “FERROFLUID SCULPTURE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Miniature &amp; scale</h3><p class="gdesc">Plays with size: tilt-shift dioramas and scale tricks.</p><div class="grid"><article id="i30" class="card"><h4>30. MINIATURE SET</h4>
+<dl><dt>Description</dt><dd>Handcrafted tilt-shift diorama of the whole scene; works on any snapshot and reads instantly.</dd>
+<dt>Axis</dt><dd>Miniature &amp; scale</dd>
+<dt>Basis</dt><dd>direct: preset “MINIATURE SET” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i31" class="card"><h4>31. TINY WORLD</h4>
+<dl><dt>Description</dt><dd>Subject becomes miniature in a giant tilt-shift environment; instantly legible and works on any scene.</dd>
+<dt>Axis</dt><dd>Miniature &amp; scale</dd>
+<dt>Basis</dt><dd>direct: preset “TINY WORLD” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i32" class="card"><h4>32. SNOW GLOBE</h4>
+<dl><dt>Description</dt><dd>Subject and scene miniaturized inside a souvenir snow globe; tiny-slot readable, share-worthy.</dd>
+<dt>Axis</dt><dd>Miniature &amp; scale</dd>
+<dt>Basis</dt><dd>direct: preset “SNOW GLOBE” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i33" class="card"><h4>33. FORCED PERSPECTIVE</h4>
+<dl><dt>Description</dt><dd>Subject pinches the sun or holds the moon via scale illusion; clever, shareable, robust.</dd>
+<dt>Axis</dt><dd>Miniature &amp; scale</dd>
+<dt>Basis</dt><dd>direct: preset “FORCED PERSPECTIVE” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Light &amp; glow</h3><p class="gdesc">Glowing night effects that look best on the R1's small screen.</p><div class="grid"><article id="i34" class="card"><h4>34. NEON SIGN</h4>
+<dl><dt>Description</dt><dd>Subject rebuilt as glowing bent neon tubing on brick; striking, legible, robust.</dd>
+<dt>Axis</dt><dd>Light &amp; glow</dd>
+<dt>Basis</dt><dd>direct: preset “NEON SIGN” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i35" class="card"><h4>35. CONSTELLATION</h4>
+<dl><dt>Description</dt><dd>Subject becomes a glowing star-line constellation on a night sky; beautiful and shareable on people, pets and objects.</dd>
+<dt>Axis</dt><dd>Light &amp; glow</dd>
+<dt>Basis</dt><dd>direct: preset “CONSTELLATION” in <code>public/presets.json</code>; the critic scored it 8.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>90%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i36" class="card"><h4>36. LIGHT PAINTING</h4>
+<dl><dt>Description</dt><dd>Scene rebuilt as long-exposure light trails; glowing and striking on any photo.</dd>
+<dt>Axis</dt><dd>Light &amp; glow</dd>
+<dt>Basis</dt><dd>direct: preset “LIGHT PAINTING” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i37" class="card"><h4>37. BIOLUMINESCENT</h4>
+<dl><dt>Description</dt><dd>Subject glows like deep-sea life; striking, beautiful on any subject.</dd>
+<dt>Axis</dt><dd>Light &amp; glow</dd>
+<dt>Basis</dt><dd>direct: preset “BIOLUMINESCENT” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Photo &amp; art looks</h3><p class="gdesc">Keeps one example of each classic style family, so the library isn't all gags.</p><div class="grid"><article id="i38" class="card"><h4>38. POLAROID</h4>
+<dl><dt>Description</dt><dd>Authentic instant-film border and aesthetic; universally appealing and shareable.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “POLAROID” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i39" class="card"><h4>39. CYANOTYPE</h4>
+<dl><dt>Description</dt><dd>Authentic blue iron-print on watercolor paper; well written prompt, distinct photographic-craft look.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “CYANOTYPE” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i40" class="card"><h4>40. FILM NOIR</h4>
+<dl><dt>Description</dt><dd>High-contrast black-and-white with hard light and blind shadows; a short prompt but the most reliable &quot;make it moody&quot; option.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “FILM NOIR” in <code>public/presets.json</code>; the critic scored it 6.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Short prompt; may be worth expanding.</dd>
+<dt>Confidence</dt><dd>70%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i41" class="card"><h4>41. PIXEL ART</h4>
+<dl><dt>Description</dt><dd>Strict pixel-grid rebuild with a limited palette; the best-written of the classic art styles and an instantly legible retro look.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “PIXEL ART” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i42" class="card"><h4>42. OIL IMPASTO</h4>
+<dl><dt>Description</dt><dd>Thick raised paint strokes; best-written painting representative with explicit output rules.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “OIL IMPASTO” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i43" class="card"><h4>43. SEASONS TRANSFORMATION</h4>
+<dl><dt>Description</dt><dd>Whole scene shifts to an extreme season; robust on any photo, pretty result.</dd>
+<dt>Axis</dt><dd>Photo &amp; art looks</dd>
+<dt>Basis</dt><dd>direct: preset “SEASONS TRANSFORMATION” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div><h3 class="grp">Scenes &amp; gags</h3><p class="gdesc">Funny setups that need no specific subject.</p><div class="grid"><article id="i44" class="card"><h4>44. MUSEUM EXHIBIT</h4>
+<dl><dt>Description</dt><dd>Subject displayed behind glass with funny placard; humor plus photoreal integration, works on objects and people.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “MUSEUM EXHIBIT” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i45" class="card"><h4>45. PHOTO BOOTH STRIP</h4>
+<dl><dt>Description</dt><dd>4-frame strip of silly poses; instantly shareable, great for people and pets.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “PHOTO BOOTH STRIP” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Each frame has to keep the same identity; that can drift.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i46" class="card"><h4>46. WANTED POSTER</h4>
+<dl><dt>Description</dt><dd>Subject on a period-appropriate wanted poster (Old West, pirate, medieval); funny and works with any subject.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “WANTED POSTER” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>The poster text can render garbled.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i47" class="card"><h4>47. BOSS BATTLE</h4>
+<dl><dt>Description</dt><dd>Subject as a video game boss with health bar and name; legible, funny, generic UI.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “BOSS BATTLE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i48" class="card"><h4>48. ALIEN ABDUCTION</h4>
+<dl><dt>Description</dt><dd>Subject levitating in UFO beam; cinematic and instantly understood.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “ALIEN ABDUCTION” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i49" class="card"><h4>49. SPACE</h4>
+<dl><dt>Description</dt><dd>Subject as an astronaut in space with Earth in view; universally understood, strong payoff.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “SPACE” in <code>public/presets.json</code>; the critic scored it 7/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>75%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i50" class="card"><h4>50. CONSCIENCE</h4>
+<dl><dt>Description</dt><dd>Angel and devil mini-versions on the shoulders; instantly funny, reads at a glance (best with a person or pet).</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “CONSCIENCE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Weaker on scenes with no person or pet in them.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i51" class="card"><h4>51. 80s PROM DATE</h4>
+<dl><dt>Description</dt><dd>Awkward flash-photo 80s prom portrait; nostalgic and funny.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “80s PROM DATE” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Only works with a person in the frame.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i52" class="card"><h4>52. FUNHOUSE MIRROR</h4>
+<dl><dt>Description</dt><dd>Carnival-mirror distortion with random warp type; instantly funny on any photo.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “FUNHOUSE MIRROR” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i53" class="card"><h4>53. TAROT CARD</h4>
+<dl><dt>Description</dt><dd>Subject as a detailed tarot card with the card chosen from their vibe; a delightful personalized result.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “TAROT CARD” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Card text can render garbled.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i54" class="card"><h4>54. DOOR TO ANOTHER REALM</h4>
+<dl><dt>Description</dt><dd>Subject steps through a physically real door into another dimension; cinematic, adapts to any scene.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “DOOR TO ANOTHER REALM” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i55" class="card"><h4>55. SIDEWALK CHALK ILLUSION</h4>
+<dl><dt>Description</dt><dd>3D anamorphic chalk art anchored on a real sidewalk; striking and distinct from flat chalk styles.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “SIDEWALK CHALK ILLUSION” in <code>public/presets.json</code>; the critic scored it 8/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Depends on how well the image model renders this material; no special risks.</dd>
+<dt>Confidence</dt><dd>85%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article><article id="i56" class="card"><h4>56. ANTIQUES</h4>
+<dl><dt>Description</dt><dd>Every modern object converted to its antique equivalent; rewards desks and rooms, funny.</dd>
+<dt>Axis</dt><dd>Scenes &amp; gags</dd>
+<dt>Basis</dt><dd>direct: preset “ANTIQUES” in <code>public/presets.json</code>; the critic scored it 7.5/10 for payoff, robustness, legibility, distinctness and prompt quality.</dd>
+<dt>Rationale</dt><dd>Beat the other presets in its style family. Works on whatever the R1 happens to be pointed at.</dd>
+<dt>Downsides</dt><dd>Best on desks and rooms; weaker on portraits.</dd>
+<dt>Confidence</dt><dd>80%</dd><dt>Complexity</dt><dd>Low (keep the preset as is)</dd></dl></article></div>
+<h3 class="grp">Full keep-list</h3><p class="prose"><code>IS IT CAKE?, LATTE ART, CANDY, COOKIE, COLLECTIBLE TOY, 3D PIN ART TOY, INFLATABLE POOL TOY, GARDEN GNOME, RUBBER DUCKIE, HOLOGRAPHIC TRADING CARD, 3D PRINT, CLAYMATION, ORIGA-ME, POP-UP BOOK, BALLOON, CLOUD NINE, FLOWERY, ICE SCULPTURE, STATUE, SAND SCULPTURE, TOPIARY, STRING ART, TINY BUBBLES, TINY SELVES, LIQUID METAL, GLASS, STAINED GLASS, KINTSUKUROI, FERROFLUID SCULPTURE, MINIATURE SET, TINY WORLD, SNOW GLOBE, FORCED PERSPECTIVE, NEON SIGN, CONSTELLATION, LIGHT PAINTING, BIOLUMINESCENT, POLAROID, CYANOTYPE, FILM NOIR, PIXEL ART, OIL IMPASTO, SEASONS TRANSFORMATION, MUSEUM EXHIBIT, PHOTO BOOTH STRIP, WANTED POSTER, BOSS BATTLE, ALIEN ABDUCTION, SPACE, CONSCIENCE, 80s PROM DATE, FUNHOUSE MIRROR, TAROT CARD, DOOR TO ANOTHER REALM, SIDEWALK CHALK ILLUSION, ANTIQUES</code></p>
+</section>
+<section id="rejection-summary"><h2>Rejection Summary</h2><table><thead><tr><td>Count</td><td>Reason rejected</td></tr></thead><tbody><tr><td>~251 presets</td><td>Break the IP/content policy: named artists, franchises, TV/film, brands, real people, illegal acts. These include the 10 policy-removed presets that still ship in <code>public/presets.json</code> (VAN GOGH, ANDY WARHOL, AMERICAN GOTHIC, POLLOCK, REMBRANDT, JOHANNES VERMEER, IMPRESSIONISM, SECOND TO LAST SUPPER, 21st DOCTOR, #NOFILTER).</td></tr><tr><td>~45</td><td>Meta or utility presets, not a visual transform (AI-IDENTIFY, AI-TRANSLATE, DICTIONARY, CLOSED CAPTIONING, ERA FILTER, master-prompt plumbing).</td></tr><tr><td>~33</td><td>Sensitive or mocking content (BUSTED, BEHIND BARS, BOUDOIR PHOTOSHOOT, BODY TYPE INVERSION, weight before/after).</td></tr><tr><td>~310</td><td>Generic art movements and near-duplicate styles: dozens of painting, sketch, print and texture variants, often one-line prompts (WATERCOLOR, LOW POLY, CUBISM, CHARCOAL, ASCII ART). Only the best one from each family is kept.</td></tr><tr><td>~300</td><td>Too subject-dependent, setup-heavy, text-heavy or low-legibility: costume swaps, role-play inserts, document gags, wildcard option pickers.</td></tr><tr><td>~25</td><td>Second-best duplicates cut during the final cut: TEA FOAM/MATCHA ART (vs LATTE ART), VEGAS NEON SIGN (vs NEON SIGN), ARCHITECTURAL SCALE MODEL, ISOMETRIC, GIANT WORLD (vs MINIATURE SET/TINY WORLD), MOON, DOUBLE MOON (vs SPACE), FROZEN IN ICE (vs ICE SCULPTURE), SPORTS TRADING CARD (vs HOLOGRAPHIC), GUM-ME, CHOCOLATE SCULPTURE (vs CANDY/CAKE), BOBBLEHEAD, RAGDOLL, VENDING MACHINE ITEM (vs COLLECTIBLE TOY), PAPER SHADOW BOX (vs POP-UP BOOK), DRONE SHOW (vs CONSTELLATION), TOOTHPICK SCULPTURE, MANNEQUIN, MELTED WAX, SPORTS TROPHY, PYROGRAPHY, NIGHT VISION, OIL SLICK INTERFERENCE, CARDBOARDALITY, LOST PET, SENTIENT OBJECT, STICKER PACK, TREASURE MAP, ZINE COLLAGE, ASH DISINTEGRATION.</td></tr><tr><td>gap</td><td>No anime, comic or cartoon style survived. Each candidate either named a franchise or was a thin one-liner. Add one generic version if you want that family covered.</td></tr></tbody></table>
+<p class="prose" style="color:var(--mut);font-size:.85rem">Counts are approximate. One critic's tallies for its batch ran over the batch size.</p></section>
+<footer class="composition-signal">Composed 2026-11-30 by ce-ideate from the user's request against <code>public/presets.json</code>.</footer>
+</main></body></html>

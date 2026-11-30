@@ -1843,7 +1843,8 @@ async function submitMagicTransform() {
     
     // Show which preset was randomly selected
     alert(`Using random preset: ${presetName}`);
-  
+  }
+
   // If manual options mode is OFF, check if user made inline selections in the viewer
   if (matchedPreset && matchedPreset.randomizeOptions) {
     const inlineSelection = collectViewerSelectedOptions(matchedPreset);
@@ -2698,9 +2699,9 @@ function openMultiPresetSelector(imageId) {
       <button id="multi-preset-cancel" class="batch-control-button" style="height: 8vw; min-height: 32px;">Cancel</button>
     `;
     
-    const filterRow = presetFilter.closest('.filter-row') || presetFilter.parentNode;
+    // Controls sit between the selector header and the preset list
     const presetList = document.getElementById('preset-list');
-    filterRow.parentNode.insertBefore(multiControls, filterRow);
+    presetList.parentNode.insertBefore(multiControls, presetList);
   }
   multiControls.style.display = 'flex';
   
@@ -2766,9 +2767,9 @@ function openCameraMultiPresetSelector() {
       <button id="multi-preset-apply" class="batch-control-button" style="background: #4CAF50; color: white; height: 8vw; min-height: 32px;">Apply Selected</button>
       <button id="multi-preset-cancel" class="batch-control-button" style="height: 8vw; min-height: 32px;">Cancel</button>
     `;
-    const filterRow = presetFilter.closest('.filter-row') || presetFilter.parentNode;
+    // Controls sit between the selector header and the preset list
     const presetList = document.getElementById('preset-list');
-    filterRow.parentNode.insertBefore(multiControls, filterRow);
+    presetList.parentNode.insertBefore(multiControls, presetList);
   }
   multiControls.style.display = 'flex';
 
@@ -2820,9 +2821,8 @@ function applyCameraMultiPresets() {
   const btn = document.getElementById('camera-multi-preset-toggle');
   if (btn) btn.classList.add('camera-multi-active');
 
-    saveCameraMultiPresets();
-    notifyPresetChange();
-  }
+  saveCameraMultiPresets();
+  notifyPresetChange();
 }
 
 function cancelMultiPresetMode() {
@@ -3156,11 +3156,10 @@ async function loadStyles() {
     loadResolution();
     // loadWhiteBalanceSettings();
 
-    // Initialize CAMERA_PRESETS from presets.json
+    // Initialize CAMERA_PRESETS from presets.json plus the user's stored
+    // edits, deletions and self-made presets in IndexedDB
     try {
-      const allFactoryPresets = await presetImporter.loadPresetsFromFile();
-      CAMERA_PRESETS = [...allFactoryPresets];
-      totalFactoryPresetCount = allFactoryPresets.length;
+      CAMERA_PRESETS = await mergePresetsWithStorage();
     } catch (e) {
       console.log('Could not load presets:', e);
       CAMERA_PRESETS = [];
@@ -4763,9 +4762,35 @@ function loadNoMagicMode() {
 // Combines multiple presets into ONE merged prompt sent as a single AI request.
 // 
 
+// Build the text for one random pick per option group (or one option)
+function buildRandomOptionsText(preset) {
+  const seed = Date.now();
+  let text = 'SELECTED OPTIONS (Random):\n';
+
+  // Multi-selection preset
+  if (preset.optionGroups && preset.optionGroups.length > 0) {
+    preset.optionGroups.forEach((group, index) => {
+      const activeOptions = group.options.filter(o => o.enabled !== false);
+      const pool = activeOptions.length > 0 ? activeOptions : group.options;
+      const selectedIndex = (seed + index * 13) % pool.length;
+      const selectedOption = pool[selectedIndex];
+      text += `• ${group.title}: ${selectedOption.text}\n`;
+    });
+  }
+  // Single selection preset
+  else if (preset.options && preset.options.length > 0) {
+    const activeOptions = preset.options.filter(o => o.enabled !== false);
+    const pool = activeOptions.length > 0 ? activeOptions : preset.options;
+    const selectedIndex = seed % pool.length;
+    const selectedOption = pool[selectedIndex];
+    text += `• ${selectedOption.text}`;
+  }
+
+  return text;
+}
+
 // Build the combined layered prompt from an ordered array of presets.
 // layerPresets[0] = PRIMARY, layerPresets[1..n] = additional layers.
-
 function buildCombinedLayerPrompt(layerPresets) {
   if (!layerPresets || layerPresets.length === 0) return '';
 
@@ -4916,8 +4941,9 @@ function openCameraLayerPresetSelector() {
       <button id="layer-preset-apply"  class="batch-control-button" style="background:#9c27b0;color:#fff;">Apply Selected</button>
       <button id="layer-preset-cancel" class="batch-control-button">Cancel</button>
     `;
-    const filterRow    = presetFilter.closest('.filter-row') || presetFilter.parentNode;
-    filterRow.parentNode.insertBefore(layerControls, filterRow);
+    // Controls sit between the selector header and the preset list
+    const presetList = document.getElementById('preset-list');
+    presetList.parentNode.insertBefore(layerControls, presetList);
   }
   layerControls.style.display = 'flex';
 
@@ -5023,8 +5049,9 @@ function openGalleryLayerPresetSelector(imageId) {
       <button id="layer-preset-apply"  class="batch-control-button" style="background:#9c27b0;color:#fff;">Apply Selected</button>
       <button id="layer-preset-cancel" class="batch-control-button">Cancel</button>
     `;
-    const filterRow    = presetFilter.closest('.filter-row') || presetFilter.parentNode;
-    filterRow.parentNode.insertBefore(layerControls, filterRow);
+    // Controls sit between the selector header and the preset list
+    const presetList = document.getElementById('preset-list');
+    presetList.parentNode.insertBefore(layerControls, presetList);
   }
   layerControls.style.display = 'flex';
 
@@ -7538,6 +7565,77 @@ function clearAllHistory() {
   saveSelectionHistory();
 }
 
+function showStyleEditor(title = 'Add New Style') {
+  const editor = document.getElementById('style-editor');
+  document.getElementById('editor-title').textContent = title;
+  editor.style.display = 'flex';
+
+  // Focus the scrollable body to enable R1 scroll wheel
+  setTimeout(() => {
+    const editorBody = document.querySelector('.style-editor-body');
+    if (editorBody) {
+      editorBody.focus();
+    }
+  }, 100);
+}
+
+function hideStyleEditor() {
+  document.getElementById('style-editor').style.display = 'none';
+  document.getElementById('style-name').value = '';
+  document.getElementById('style-message').value = '';
+  const categoryInput = document.getElementById('style-category');
+  if (categoryInput) {
+    categoryInput.value = '';
+  }
+  document.getElementById('delete-style').style.display = 'none';
+  const savedEditingStyleIndex = editingStyleIndex;
+  editingStyleIndex = -1;
+
+  // If we came from the gallery viewer, return there instead of menu
+  if (returnToGalleryFromViewerEdit) {
+    returnToGalleryFromViewerEdit = false;
+    // Remember which preset was loaded before we open the viewer (openImageViewer blanks the field)
+    const presetToRestore = window.viewerLoadedPreset;
+    openImageViewer(currentViewerImageIndex);
+    let presetToShow = null;
+    if (presetToRestore) {
+      // Editing existing — find by name first, fall back to saved index
+      let updatedPreset = CAMERA_PRESETS.find(p => p.name === presetToRestore.name);
+      if (!updatedPreset && savedEditingStyleIndex >= 0 && CAMERA_PRESETS[savedEditingStyleIndex]) {
+        updatedPreset = CAMERA_PRESETS[savedEditingStyleIndex];
+      }
+      presetToShow = updatedPreset || presetToRestore;
+    } else if (savedEditingStyleIndex >= 0 && CAMERA_PRESETS[savedEditingStyleIndex]) {
+      presetToShow = CAMERA_PRESETS[savedEditingStyleIndex];
+    } else {
+      // Brand new preset saved from the style editor
+      presetToShow = CAMERA_PRESETS[CAMERA_PRESETS.length - 1] || null;
+    }
+    if (presetToShow) {
+      window.viewerLoadedPreset = presetToShow;
+      let fullText = presetToShow.message || '';
+      if (presetToShow.randomizeOptions) {
+        if (presetToShow.optionGroups && presetToShow.optionGroups.length > 0) {
+          presetToShow.optionGroups.forEach(group => {
+            fullText += '\n\n' + group.title + ':\n';
+            group.options.forEach((opt, i) => { fullText += '  ' + i + ': ' + opt.text + '\n'; });
+          });
+        } else if (presetToShow.options && presetToShow.options.length > 0) {
+          fullText += '\n\nOPTIONS:\n';
+          presetToShow.options.forEach((opt, i) => { fullText += '  ' + i + ': ' + opt.text + '\n'; });
+        }
+      }
+      if (presetToShow.additionalInstructions && presetToShow.additionalInstructions.trim()) {
+        fullText += '\n\n' + presetToShow.additionalInstructions;
+      }
+      const promptInput = document.getElementById('viewer-prompt');
+      if (promptInput) promptInput.value = fullText;
+      const presetHeader = document.getElementById('viewer-preset-header');
+      if (presetHeader) presetHeader.textContent = presetToShow.name;
+    }
+  }
+}
+
 function editStyle(index) {
   editingStyleIndex = index;
   const preset = CAMERA_PRESETS[index];
@@ -7941,6 +8039,28 @@ function playCameraShutterSound() {
     
   } catch (err) {
     console.log('Audio generation failed:', err);
+  }
+}
+
+// Read text aloud: through the R1 when running on device, else the browser
+function tourSpeak(text) {
+  if (typeof PluginMessageHandler !== 'undefined') {
+    PluginMessageHandler.postMessage(JSON.stringify({
+      message: text,
+      wantsR1Response: true
+    }));
+  } else if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.9;
+    utterance.pitch = 1.0;
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+function tourStopSpeaking() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
   }
 }
 
@@ -9998,36 +10118,6 @@ const result = await presetImporter.import();
   const closePresetSelectorBtn = document.getElementById('close-preset-selector');
   if (closePresetSelectorBtn) {
     closePresetSelectorBtn.addEventListener('click', hidePresetSelector);
-  }
-  
-  if (presetFilter) {
-    presetFilter.addEventListener('input', (e) => {
-      populatePresetList();
-    });
-    
-    // Hide footer and controls when user starts typing (keyboard appears)
-    presetFilter.addEventListener('focus', () => {
-      // Hide category footer
-      
-      // Hide multi-preset controls if they exist
-      const multiControls = document.getElementById('multi-preset-controls');
-      if (multiControls) {
-        multiControls.style.display = 'none';
-      }
-    });
-    
-    // Show them back when user is done typing (keyboard dismissed)
-    presetFilter.addEventListener('blur', () => {
-          // Only restore multi-preset controls if we're in multi-preset mode
-      if (isMultiPresetMode) {
-        const multiControls = document.getElementById('multi-preset-controls');
-        if (multiControls) {
-          multiControls.style.display = 'flex';
-        }
-      }
-      
-      // Category footer will be restored by updatePresetSelection when needed
-    });
   }
   
   const presetSelectorJumpUp = document.getElementById('preset-selector-jump-up');
